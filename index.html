@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Український Шифратор</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f4f7f6;
+            color: #333;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+        }
+        .container {
+            background-color: #ffffff;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            width: 100%;
+            max-width: 600px;
+        }
+        h1 {
+            text-align: center;
+            color: #2c3e50;
+            margin-bottom: 25px;
+        }
+        .section {
+            margin-bottom: 25px;
+            padding: 15px;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            background-color: #fafafa;
+        }
+        h2 {
+            font-size: 1.2rem;
+            color: #34495e;
+            margin-top: 0;
+        }
+        textarea {
+            width: 100%;
+            height: 80px;
+            padding: 10px;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            font-size: 1rem;
+            resize: vertical;
+            box-sizing: border-box;
+            font-family: monospace;
+        }
+        .result-box {
+            margin-top: 10px;
+            padding: 12px;
+            background-color: #edf2f7;
+            border-left: 5px solid #3182ce;
+            border-radius: 4px;
+            min-height: 20px;
+            word-wrap: break-word;
+            font-weight: bold;
+            font-family: monospace;
+        }
+        .info {
+            font-size: 0.85rem;
+            color: #718096;
+            margin-top: 5px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>🇺🇦 Цифровий алфавіт</h1>
+
+    <div class="section">
+        <h2>Текст ➔ Цифри</h2>
+        <textarea id="textInput" placeholder="Введіть текст (наприклад: я люблю свою машину)"></textarea>
+        <div class="info">Пробіли стануть &quot;_&quot;, літери розділяться комами.</div>
+        <div class="result-box" id="cryptoOutput">Тут з'явиться зашифрований текст...</div>
+    </div>
+
+    <div class="section">
+        <h2>Цифри ➔ Текст</h2>
+        <textarea id="cryptoInput" placeholder="Введіть код (наприклад: _33_16,32,2,16,32_)"></textarea>
+        <div class="info">Використовуйте цифри, коми для літер та &quot;_&quot; для пробілів.</div>
+        <div class="result-box" id="textOutput">Тут з'явиться розшифрований текст...</div>
+    </div>
+</div>
+
+<script>
+    // Масив українського алфавіту
+    const alphabet = [
+        'а', 'б', 'в', 'г', 'ґ', 'д', 'е', 'є', 'ж', 'з', 
+        'и', 'і', 'ї', 'й', 'к', 'л', 'м', 'н', 'о', 'п', 
+        'р', 'с', 'т', 'у', 'ф', 'х', 'ц', 'ч', 'ш', 'щ', 
+        'ь', 'ю', 'я'
+    ];
+
+    const textInput = document.getElementById('textInput');
+    const cryptoOutput = document.getElementById('cryptoOutput');
+    const cryptoInput = document.getElementById('cryptoInput');
+    const textOutput = document.getElementById('textOutput');
+
+    // --- ФУНКЦІЯ 1: ТЕКСТ В ЦИФРИ ---
+    textInput.addEventListener('input', () => {
+        const text = textInput.value.toLowerCase();
+        let result = '';
+        let inWord = false; 
+
+        for (let i = 0; i < text.length; i++) {
+            const char = text[i];
+
+            if (char === ' ') {
+                result += '_';
+                inWord = false;
+            } else {
+                const index = alphabet.indexOf(char);
+                if (index !== -1) {
+                    const letterNumber = index + 1;
+                    if (inWord) {
+                        result += ',';
+                    }
+                    result += letterNumber;
+                    inWord = true;
+                }
+            }
+        }
+        
+        cryptoOutput.innerText = result || "Тут з'явиться зашифрований текст...";
+    });
+
+    // --- ФУНКЦІЯ 2: ЦИФРИ В ТЕКСТ ---
+    cryptoInput.addEventListener('input', () => {
+        const cryptoText = cryptoInput.value.trim();
+        let result = '';
+        
+        // Знаходимо блоки цифр з комами або символи підкреслення
+        const tokens = cryptoText.match(/([0-9,]+)|(_)/g);
+
+        if (tokens) {
+            tokens.forEach(token => {
+                if (token === '_') {
+                    result += ' ';
+                } else {
+                    const numbers = token.split(',');
+                    numbers.forEach(numStr => {
+                        const num = parseInt(numStr, 10);
+                        if (num >= 1 && num <= 33) {
+                            result += alphabet[num - 1];
+                        }
+                    });
+                }
+            });
+        }
+
+        textOutput.innerText = result || "Тут з'явиться розшифрований текст...";
+    });
+</script>
+
+</body>
+</html>
